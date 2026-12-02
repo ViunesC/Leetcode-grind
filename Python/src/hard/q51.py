@@ -2,47 +2,43 @@ class Solution:
     """
     Leetcode 51: N-Queens
     """
-    path: list[list[str]]
+
+    path: list[str]
     results: list[list[str]]
 
     def solveNQueens(self, n: int) -> list[list[str]]:
-        self.path = [["."]*n for _ in range(n)]
-        self.results = []
+        self.path, self.results = ["." * n for _ in range(n)], []
+        
+        # use set to check, reduce overall worst complexity from O(n^2 * n!) to O(n*n!)
+        self.cols, self.dig1, self.dig2 = set(), set(), set()
 
         self.backTrack(n, 0)
+
         return self.results
-
-    def backTrack(self, n, row):
-        if row == n:
-            # reach bottom of chessboard, found valid config
-            self.results.append(["".join(cell) for cell in self.path])
+    
+    def backTrack(self, n: int, r: int):
+        if r == n:
+            # found valid placement
+            self.results.append(self.path.copy())
             return
-
+        
         for c in range(n):
-            if not self.isValid(row, c, n):
-                continue
+            if self.isValidPos(r, c):
+                # place Queen
+                self.path[r] = self.path[r][:c] + "Q" + self.path[r][c+1:]
+                self.cols.add(c)
+                self.dig1.add(r-c)
+                self.dig2.add(r+c)
 
-            self.path[row][c] = "Q"
-            self.backTrack(n, row+1)
-            self.path[row][c] = "."
-
-    def isValid(self, r, c, n) -> bool:
-        # check upper section
-
-        for _r in range(r):
-            # check vertical
-            if self.path[_r][c] == "Q":
-                return False
-
-            # left diagonal
-            if c-(r-_r) >= 0 and self.path[_r][c-(r-_r)] == "Q":
-                return False
-
-            # right diagonal
-            if c+(r-_r) < n and self.path[_r][c+(r-_r)] == "Q":
-                return False
-
-        return True
+                self.backTrack(n, r+1)
+                self.path[r] = self.path[r][:c] + "." + self.path[r][c+1:]
+                self.cols.remove(c)
+                self.dig1.remove(r-c)
+                self.dig2.remove(r+c)
+    
+    def isValidPos(self, r, c) -> bool:
+        # check vertical and diagonal
+        return not (c in self.cols or r - c in self.dig1 or r + c in self.dig2)
 
 
 if __name__ == "__main__":
